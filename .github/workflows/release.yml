@@ -32,9 +32,9 @@ jobs:
 
       - uses: android-actions/setup-android@v3
 
-      - name: Install web dependencies & build dist
+      - name: Install dependencies & build web bundle
         run: |
-          npm ci
+          npm install --no-audit --no-fund
           npm run build
 
       - name: Initialize Capacitor Android wrapper
@@ -47,25 +47,34 @@ jobs:
           cp public/pwa-512x512.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png || true
           npx cap sync android
 
-      - name: Configure signing keystore (if secrets provided)
+      - name: Validate & configure Android signing secrets
         id: keystore
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > android/app/atlas-release.keystore
-            echo "signed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning::ANDROID_KEYSTORE_BASE64 secret not set; building unsigned release APK skipped."
+          missing=""
+          [ -z "$KEYSTORE_B64" ] && missing="$missing ANDROID_KEYSTORE_BASE64"
+          [ -z "$KS_PASS" ] && missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ -z "$KEY_ALIAS" ] && missing="$missing ANDROID_KEY_ALIAS"
+          [ -z "$KEY_PASS" ] && missing="$missing ANDROID_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing required Android signing secrets:$missing"
             echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 1
           fi
+          echo "$KEYSTORE_B64" | base64 -d > android/app/atlas-release.keystore
+          echo "signed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Build signed release APK
+      - name: Build & verify signed release APK
         if: steps.keystore.outputs.signed == 'true'
         env:
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          RELEASE_TAG: ${{ github.event.inputs.version || github.ref_name }}
         run: |
           cd android
           ./gradlew assembleRelease \
@@ -73,9 +82,12 @@ jobs:
             -Pandroid.injected.signing.store.password="$KS_PASS" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$KEY_PASS"
-          TAG="${{ github.ref_name }}"
-          cp app/build/outputs/apk/release/app-release.apk "../ATLAS-${TAG}-android.apk"
-          sha256sum "../ATLAS-${TAG}-android.apk" > "../ATLAS-${TAG}-android.apk.sha256"
+          APK_SRC="app/build/outputs/apk/release/app-release.apk"
+          test -f "$APK_SRC"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
+          "$APKSIGNER" verify --verbose "$APK_SRC"
+          cp "$APK_SRC" "../ATLAS-${RELEASE_TAG}-android.apk"
+          sha256sum "../ATLAS-${RELEASE_TAG}-android.apk" > "../ATLAS-${RELEASE_TAG}-android.apk.sha256"
 
       - name: Upload Android APK artifact
         if: steps.keystore.outputs.signed == 'true'
@@ -98,20 +110,24 @@ jobs:
 
       - name: Install dependencies & build web bundle
         run: |
-          npm ci
+          npm install --no-audit --no-fund
           npm run build
 
-      - name: Bundle server entry for Electron
+      - name: Bundle server entry for Electron (Node 22+)
         run: |
           npx esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=build-win/server.mjs
 
-      - name: Package Windows NSIS installer & portable zip
+      - name: Package Windows x64 NSIS installer & portable zip
         shell: pwsh
         run: |
-          npm install --no-save electron electron-builder
-          Copy-Item packaging/windows/main.cjs build-win/main.cjs
-          npx electron-builder --config packaging/windows/electron-builder.yml --win nsis zip --publish never
-          Get-ChildItem dist-release/*.exe, dist-release/*.zip | ForEach-Object {
+          npm install --no-save electron@35 electron-builder@25
+          Copy-Item packaging/windows/main.cjs build-win/main.cjs -Force
+          npx electron-builder --config packaging/windows/electron-builder.yml --win nsis zip --x64 --publish never
+          $files = Get-ChildItem dist-release/*.exe, dist-release/*.zip
+          if (-not $files -or $files.Count -lt 2) {
+            throw "Expected both Windows .exe installer and .zip portable archive."
+          }
+          $files | ForEach-Object {
             $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
             "$hash  $($_.Name)" | Out-File -FilePath "$($_.FullName).sha256" -Encoding ascii
           }
@@ -128,17 +144,32 @@ jobs:
   publish-release:
     name: Publish GitHub Release
     needs: [build-android, build-windows]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: success() && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ github.event.inputs.version || github.ref_name }}
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
           merge-multiple: true
 
+      - name: Verify all release artifacts are present
+        run: |
+          ls -la artifacts/
+          test -n "$(find artifacts -name '*.apk' -print -quit)"
+          test -n "$(find artifacts -name '*.exe' -print -quit)"
+          test -n "$(find artifacts -name '*.zip' -print -quit)"
+
       - name: Create GitHub Release with uploaded assets
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: A.T.L.A.S. ${{ env.RELEASE_TAG }}
           generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
-            artifacts/*
+            artifacts/*.apk
+            artifacts/*.exe
+            artifacts/*.zip
+            artifacts/*.sha256

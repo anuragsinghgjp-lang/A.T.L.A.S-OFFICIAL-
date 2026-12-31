@@ -1,16 +1,18 @@
 appId: com.atlas.assistant
 productName: A.T.L.A.S.
 copyright: Copyright © 2026 A.T.L.A.S.
+asar: false
 directories:
   output: dist-release
 files:
   - dist/**/*
   - build-win/**/*
+  - public/icon.ico
   - public/pwa-512x512.png
 extraMetadata:
   main: build-win/main.cjs
 win:
-  icon: public/pwa-512x512.png
+  icon: public/icon.ico
   target:
     - target: nsis
       arch:
@@ -25,6 +27,8 @@ nsis:
   createDesktopShortcut: true
   createStartMenuShortcut: true
   shortcutName: A.T.L.A.S.
+  installerIcon: public/icon.ico
+  uninstallerIcon: public/icon.ico
   deleteAppDataOnUninstall: false
   artifactName: ATLAS-v${version}-windows-setup.${ext}
 artifactName: ATLAS-v${version}-windows-portable.${ext}
