@@ -1,0 +1,6 @@
+{
+  "name": "A.T.L.A.S. 2.0",
+  "description": "Advanced Tactical Learning & Assistance System — a bilingual (English & Hindi) personal AI assistant with real-time voice, multimodal vision, persistent user-approved memory, and a controlled action engine.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,30 @@
+appId: com.atlas.assistant
+productName: A.T.L.A.S.
+copyright: Copyright © 2026 A.T.L.A.S.
+directories:
+  output: dist-release
+files:
+  - dist/**/*
+  - build-win/**/*
+  - public/pwa-512x512.png
+extraMetadata:
+  main: build-win/main.cjs
+win:
+  icon: public/pwa-512x512.png
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: zip
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: A.T.L.A.S.
+  deleteAppDataOnUninstall: false
+  artifactName: ATLAS-v${version}-windows-setup.${ext}
+artifactName: ATLAS-v${version}-windows-portable.${ext}

@@ -1,0 +1,234 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-atlas-bg: #060607;
+  --color-atlas-obsidian: #0c0d10;
+  --color-atlas-graphite: #14161a;
+  --color-atlas-surface: #111317;
+  --color-atlas-surface-elevated: #191c22;
+  --color-atlas-border: rgba(255, 255, 255, 0.08);
+  --color-atlas-accent: #e32636;
+  --color-atlas-crimson: #b91c28;
+  --color-atlas-accent-dim: rgba(227, 38, 54, 0.16);
+  --color-atlas-muted: #9a9ea8;
+}
+
+:root {
+  color-scheme: dark;
+  --atlas-bg: #060607;
+  --atlas-obsidian: #0c0d10;
+  --atlas-graphite: #14161a;
+  --atlas-surface: #111317;
+  --atlas-accent: #e32636;
+  --atlas-crimson: #b91c28;
+  --atlas-muted: #9a9ea8;
+  --atlas-text: #f5f6f8;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: #060607;
+    color: #f5f6f8;
+    font-family: var(--font-sans);
+    letter-spacing: 0.01em;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-mono);
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #060607;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(227, 38, 54, 0.55);
+  }
+}
+
+/* Subtle cinematic radial reactor ambience (black + graphite + faint crimson depth) */
+.atlas-stage-bg {
+  background:
+    radial-gradient(640px 420px at 50% 42%, rgba(185, 28, 40, 0.11), transparent 72%),
+    radial-gradient(960px 640px at 50% 100%, rgba(20, 22, 26, 0.85), transparent 68%),
+    #060607;
+}
+
+.atlas-chat-bg {
+  background:
+    radial-gradient(720px 360px at 50% 0%, rgba(185, 28, 40, 0.065), transparent 72%),
+    #060607;
+}
+
+.atlas-grid-ambient {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.75) 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.75) 0%, transparent 72%);
+}
+
+.atlas-panel {
+  background: rgba(16, 18, 22, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Futuristic Cyber-Glass HUD Panel */
+.hud-panel {
+  position: relative;
+  background: linear-gradient(155deg, rgba(16, 18, 24, 0.78) 0%, rgba(9, 10, 14, 0.86) 100%);
+  border: 1px solid rgba(227, 38, 54, 0.2);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.55),
+    inset 0 0 18px rgba(227, 38, 54, 0.05);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.hud-panel::before,
+.hud-panel::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+}
+
+.hud-panel::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid #e32636;
+  border-left: 2px solid #e32636;
+  border-top-left-radius: 12px;
+}
+
+.hud-panel::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid #e32636;
+  border-right: 2px solid #e32636;
+  border-bottom-right-radius: 12px;
+}
+
+.hud-neon-divider {
+  background: linear-gradient(90deg, rgba(227, 38, 54, 0.55) 0%, rgba(227, 38, 54, 0.08) 70%, transparent 100%);
+  height: 1px;
+}
+
+@keyframes atlas-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes atlas-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes atlas-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.045);
+    opacity: 1;
+  }
+}
+
+@keyframes atlas-core-pulse {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.88;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes atlas-halo-ring {
+  0% {
+    transform: scale(0.94);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+
+.animate-atlas-spin-slow {
+  animation: atlas-spin-slow 28s linear infinite;
+}
+
+.animate-atlas-spin-reverse {
+  animation: atlas-spin-reverse 20s linear infinite;
+}
+
+.animate-atlas-breathe {
+  animation: atlas-breathe 4.4s ease-in-out infinite;
+}
+
+.animate-atlas-core-pulse {
+  animation: atlas-core-pulse 1.6s ease-in-out infinite;
+}
+
+.animate-atlas-halo-ring {
+  animation: atlas-halo-ring 2.2s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-atlas-spin-slow,
+  .animate-atlas-spin-reverse,
+  .animate-atlas-breathe,
+  .animate-atlas-core-pulse,
+  .animate-atlas-halo-ring {
+    animation: none;
+  }
+}
