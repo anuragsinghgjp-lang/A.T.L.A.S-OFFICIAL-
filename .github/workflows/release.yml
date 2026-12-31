@@ -44,10 +44,9 @@ android:
 name: Build Signed Android APK
 needs: validate
 runs-on: ubuntu-latest
-
 steps:
-  - name: Checkout
-    uses: actions/checkout@v4
+- name: Checkout
+uses: actions/checkout@v4
 
   - name: Setup Node.js
     uses: actions/setup-node@v4
@@ -126,10 +125,9 @@ windows:
 name: Build Windows Installer and Portable ZIP
 needs: validate
 runs-on: windows-latest
-
 steps:
-  - name: Checkout
-    uses: actions/checkout@v4
+- name: Checkout
+uses: actions/checkout@v4
 
   - name: Setup Node.js
     uses: actions/setup-node@v4
@@ -169,13 +167,12 @@ publish:
 name: Publish GitHub Release
 needs: [android, windows]
 runs-on: ubuntu-latest
-
 steps:
-  - name: Download all artifacts
-    uses: actions/download-artifact@v4
-    with:
-      path: release
-      merge-multiple: true
+- name: Download all artifacts
+uses: actions/download-artifact@v4
+with:
+path: release
+merge-multiple: true
 
   - name: Generate SHA256 checksums
     run: |
@@ -191,7 +188,7 @@ steps:
       test -s release/ATLAS-v2.0.0-Windows-Portable.zip
       test -s release/SHA256SUMS.txt
 
-  - name: Publish Release
+  - name: Publish GitHub Release
     uses: softprops/action-gh-release@v2
     with:
       tag_name: ${{ github.event.inputs.version || github.ref_name }}
