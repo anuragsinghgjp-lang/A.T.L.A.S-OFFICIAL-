@@ -129,7 +129,17 @@ export function DownloadCenter() {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] text-[#9A9EA8]">
           <span>Latest: v{data?.latestVersion || '2.0.0'}</span>
           <span>Released: {formatDate(data?.releaseDate ?? null)}</span>
-          {data?.githubRepo && <span>Source: {data.githubRepo}</span>}
+          {data?.githubRepo && (
+            <a
+              href={data.githubReleaseUrl || `https://github.com/${data.githubRepo}/releases`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-[#C6CAD2] hover:text-[#FF5A68] transition-colors"
+            >
+              <span>Source: {data.githubRepo}</span>
+              <ExternalLink className="h-2.5 w-2.5" />
+            </a>
+          )}
         </div>
 
         {data?.updateAvailable && data.githubReleaseUrl && (
@@ -294,7 +304,25 @@ export function DownloadCenter() {
                       </>
                     )}
 
-                    {asset.id !== 'web' && asset.available && asset.downloadUrl && (
+                    {asset.id !== 'web' && asset.available && asset.downloadUrl && asset.source === 'github' && (
+                      <a
+                        href={asset.downloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#B91C28] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#E32636] transition-colors"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        <span>
+                          {asset.id === 'android'
+                            ? 'Download APK'
+                            : asset.id === 'windows-installer'
+                              ? 'Download Installer (.exe)'
+                              : 'Download Portable (.zip)'}
+                        </span>
+                      </a>
+                    )}
+
+                    {asset.id !== 'web' && asset.available && asset.downloadUrl && asset.source !== 'github' && (
                       <button
                         type="button"
                         onClick={() => handleDownload(asset)}

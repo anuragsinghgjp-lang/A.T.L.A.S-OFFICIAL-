@@ -138,8 +138,10 @@ export function resolveLocalDownloadFile(platformId: string): { filePath: string
   };
 }
 
+const DEFAULT_GITHUB_REPO = 'anuragsinghgjp-lang/A.T.L.A.S-OFFICIAL-';
+
 function getConfiguredGithubRepo(): string | null {
-  const raw = process.env.ATLAS_GITHUB_REPO?.trim();
+  const raw = process.env.ATLAS_GITHUB_REPO?.trim() || DEFAULT_GITHUB_REPO;
   if (!raw) return null;
   if (!/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(raw)) return null;
   return raw;

@@ -10,6 +10,9 @@ files:
   - public/icon.ico
   - public/pwa-512x512.png
 extraMetadata:
+  name: atlas-assistant
+  description: A.T.L.A.S. Personal AI Assistant
+  author: A.T.L.A.S.
   main: build-win/main.cjs
 win:
   icon: public/icon.ico

@@ -2,7 +2,6 @@
   "appId": "com.atlas.assistant",
   "appName": "A.T.L.A.S.",
   "webDir": "dist",
-  "bundledWebRuntime": false,
   "backgroundColor": "#060607",
   "server": {
     "androidScheme": "https",
